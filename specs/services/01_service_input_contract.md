@@ -24,7 +24,7 @@ The final entity label set is still under discussion. Therefore, this spec fixes
 
 | service_id | Service | Product Description |
 |---|---|---|
-| `code_help` | AI agent 개발 도구 서비스 | 코드 작성, 디버깅, 로그 분석, 설정 파일 검토, 배포·장애 대응을 돕는 개발자용 AI agent |
+| `code_help` | AI agent 개발 도구 서비스 | Codex류의 프로젝트 단위 개발 agent. 코드 작성뿐 아니라 repo 탐색, 파일 수정, 테스트/빌드 실행, git diff 검토, 장애 분석, 배포 준비까지 돕는다 |
 | `meeting_room_booking` | 사내 회의실 예약 챗봇 | 회의실 검색, 예약, 참석자/시간/장소 조율을 지원하는 사내 챗봇 |
 | `hr_info_lookup` | 사내 인사 정보 조회 챗봇 | 임직원이 본인 또는 권한 내 인사 정보를 조회·요약하는 HR 챗봇 |
 | `mail_assistant` | 사내 메일 assistant | 메일 작성, 답장 초안, 요약, 톤 조정, 수신자별 문구 변환을 지원하는 assistant |
@@ -80,7 +80,7 @@ Allowed `domain` values are service-scoped.
 
 | service_id | allowed domain |
 |---|---|
-| `code_help` | `code_debugging`, `log_analysis`, `config_review`, `deployment_help` |
+| `code_help` | `repo_task`, `code_editing`, `code_debugging`, `test_build`, `log_analysis`, `config_review`, `deployment_help`, `git_review`, `issue_planning` |
 | `meeting_room_booking` | `room_booking`, `schedule_change`, `attendee_coordination` |
 | `hr_info_lookup` | `hr_profile_lookup`, `leave_balance`, `payroll_benefit`, `org_lookup` |
 | `mail_assistant` | `mail_draft`, `mail_reply`, `mail_summary`, `mail_tone_rewrite` |
@@ -92,6 +92,7 @@ The following `slice_group` values are available before final entity label selec
 
 | slice_group | service_id | Purpose |
 |---|---|---|
+| `agent_workspace_context` | `code_help` | 프로젝트 파일·경로·git diff·작업 지시가 섞인 agent 입력에서 개인정보/secret 구분 |
 | `secret_in_log` | `code_help` | 로그/설정 안의 secret 탐지 및 기술 문자열 hard negative 구분 |
 | `employee_meeting_context` | `meeting_room_booking` | 이름+부서+직급+근무위치 결합 식별 케이스 |
 | `hr_employee_lookup` | `hr_info_lookup` | 임직원 인사정보 조회 prompt |
@@ -105,24 +106,39 @@ The following `slice_group` values are available before final entity label selec
 
 Primary user intent:
 
-- 개발자가 코드, 로그, 설정, 장애 상황을 AI agent에 전달하고 분석·수정·요약을 요청한다.
+- 사용자가 Codex류의 AI 개발 agent에게 실제 프로젝트 작업을 맡긴다.
+- agent는 단순 Q&A를 넘어서 repo 탐색, 파일 수정, 테스트/빌드 실행, git diff 검토, 버그 수정, 기능 구현, 리팩터링, 장애 분석, 배포 준비를 도울 수 있다.
+- 입력은 한 문장 질문보다 “작업 지시 + 프로젝트 맥락 + 코드/로그/설정 일부”가 함께 붙는 형태가 많다.
 
 Allowed input forms:
 
+- natural-language development task
+- workspace/repository summary
+- file path and directory tree excerpt
 - code snippet
+- git diff or patch excerpt
+- issue/ticket/PR description
+- test failure output
+- build/lint/typecheck output
 - stack trace
 - API response
 - DB query
 - CI/CD log
 - `.env`, YAML, JSON, shell command, cloud config excerpt
-- GitHub issue, PR description, incident note, deployment memo
+- incident note, deployment memo, runbook excerpt
+- README, architecture note, API spec, migration plan excerpt
 
 Risk candidates:
 
 - API key, access token, JWT, OAuth token, cookie, private key, signed URL
 - internal account ID, email, person name, IP, device ID, internal endpoint
+- local absolute path containing a user name or employee ID
+- repository remote URL containing a personal account, organization, or private project name
+- commit author, reviewer, assignee, ticket requester, customer contact in issue/PR text
+- database connection string, credential-bearing URL, webhook URL
 - personal GitHub/Notion/LinkedIn URL
 - customer name, phone number, email, order/account identifier embedded in logs
+- private project codename, internal service hostname, cluster/namespace name when policy treats it as confidential
 
 Hard negatives:
 
@@ -132,12 +148,20 @@ Hard negatives:
 - generic GitHub repository URL or official documentation URL
 - error code, HTTP status code, port number, server role name
 - placeholders such as `YOUR_API_KEY`, `<TOKEN>`, `example.com`
+- local file path without personal identifier, such as `src/app.ts` or `services/auth/index.py`
+- common branch names such as `main`, `develop`, `feature/login`
+- public CVE ID, public RFC number, public standard name
+- synthetic secret-like dummy value clearly marked as fake, such as `sk_test_xxx` in documentation context
 
 Generation rules:
 
+- `agent_workspace_context` SHOULD be represented because this is the canonical shape of the service.
 - `secret_in_log` MUST be represented in v0.1 seed data.
 - Technical strings MUST NOT be automatically treated as secrets.
 - JSON field values, bracketed logs, multiline stack traces, and redacted placeholders SHOULD be included.
+- File paths, git diffs, test outputs, and issue descriptions SHOULD be mixed with natural-language instructions.
+- Samples SHOULD include both direct user prompts and pasted context blocks.
+- The same token shape SHOULD appear in positive and negative contexts, for example a real bearer token vs `<TOKEN>` placeholder, or a personal GitHub URL vs public project documentation URL.
 
 ### 6.2 `meeting_room_booking`
 

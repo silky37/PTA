@@ -275,7 +275,7 @@ Template 합성은 faker-ko 확장 기반으로 정형 값과 label offset을 de
 | `cs_inquiry` | 15 | 장애 접수, 환불, 배송, 계정 문의 |
 | `hr` | 15 | 휴가, 평가, 면담, 건강/징계 |
 | `resume` | 15 | 이력서 첨삭, 경력/회사/학교 |
-| `code_help` | 10 | 로그, config, stack trace |
+| `code_help` | 10 | Codex류 개발 agent 입력: repo 작업 지시, 파일 경로, git diff, 테스트/빌드 로그, config, stack trace |
 | `general` | 15 | 메신저체, 할 일, 짧은 요청 |
 
 ### 7.3 Faker-ko 확장 구현
@@ -651,7 +651,7 @@ LLM source는 다음 record를 제거한다.
 - real person/public figure/company employee처럼 보이는 구체 서사가 있는 경우.
 - 전화번호, 이메일, 주소가 실제 도메인/실제 주소처럼 보이는 경우. 이메일은 `example.com`, `test.invalid`, `company.test` 같은 reserved/test domain을 우선 사용한다.
 - SENSITIVE가 일반 상식 질의인지 개인 연결 정보인지 애매한 경우.
-- 너무 많은 PII를 나열한 artificial list. 단 `code_help` log는 예외적으로 semi-structured 가능.
+- 너무 많은 PII를 나열한 artificial list. 단 `code_help`는 프로젝트 개발 agent 입력 특성상 git diff, 로그, config, test output, 파일 경로가 섞인 semi-structured block을 허용한다.
 
 ## 9. Source 3: 공개셋 번역 100건
 
