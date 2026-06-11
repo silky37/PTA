@@ -104,6 +104,8 @@ PTA는 recall 중심 guardrail이다. 다만 과잉 마스킹은 업무 유용�
 | `docs/11_PIPC_해외사업자_안내서_분석.md` | PIPC 안내서 분석 |
 | `docs/12_PTA_C1_span_evalset_100x3_구축방법론.md` | 300건 평가셋 구축 방법론 |
 | `docs/13_PTA_라벨체계_법령_벤치마크_검토.md` | 라벨 taxonomy와 데이터셋 운영 기준 |
+| `specs/README.md` | 구현 참조 명세 인덱스 |
+| `specs/services/01_service_input_contract.md` | v0.1 서비스 범위, user input contract, service/domain/slice enum |
 
 ## 현재 상태
 
