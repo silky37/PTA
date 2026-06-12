@@ -1,3 +1,5 @@
+ > **[SUPERSEDED]** 본 문서는 `12_C1_평가셋_v0.1_구축설계.md`로 대체되었다. 대체 사유: ① `specs/services/01_service_input_contract.md`와 미정렬 (service_id/domain/slice_group enum, 스키마 필수 필드, 라벨 하드코딩 금지 위반) ② 룰-예시-구현의 연결 구조 부재 ③ 코드 결함 (RRN checksum placeholder 구현, span 정렬 모호성, "민수 형" 경계 룰과 5.1 룰 간 모순). 이력 참고용으로 보존.
+
 # PTA C1 Span 탐지 평가셋 100x3 구축 방법론
 
 본 문서는 `10_v1_구현명세_C1_C3.md`의 PTA v1, 특히 **C1 문맥 기반 span 탐지**를 평가하기 위한 소규모 우선 평가셋 300건 구축 방법론을 정의한다. 목표는 개발 회사 사내 AI 서비스 환경에서 baseline (`mmBERT-base` 계열 token classifier, GLiNER/GLiNER2 zero-shot, Microsoft Presidio recognizer 등)이 흔히 놓칠 수 있는 span 탐지 한계를 공정하게 측정하는 것이다.

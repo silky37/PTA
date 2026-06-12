@@ -359,10 +359,19 @@ The following work SHOULD wait for final label discussion:
 - final model training
 - official baseline score report
 
-## 8. Open Decisions
+## 8. Open Decisions — RESOLVED 2026-06-12 (docs/15_라벨체계_재구성안.md §6)
 
-- Whether v0.1 uses only Core 34 or includes selected Enterprise Extension labels.
-- Whether secret detection is a C1 learned label, Tier-0 recognizer-only path, or both.
-- Inclusion quota for `HEALTH`, `HEALTH_INSURANCE_NUM`, `MEDICAL_RECORD_NUM`.
-- Inclusion quota for low-frequency sensitive labels such as `BIOMETRIC`, `GENETIC`, `POLITICAL`, `RELIGION`, `UNION_MEMBER`.
-- Service-specific action policy: `ALLOW`, `MASK`, `DELETE`, `GENERALIZE`, `BLOCK`.
+- ~~Whether v0.1 uses only Core 34 or includes selected Enterprise Extension labels.~~
+  → **RESOLVED**: span 라벨 v0.2 = core 22 + ext 1(`CREDENTIAL_SECRET`) = 23종. 3-출처 체계(업계 관례/법 분석/서비스 계약). AGE·LOCATION_HOME 제외(C2 재평가), 구 SENSITIVE 11종은 문장 플래그 task로 이연.
+- ~~Whether secret detection is a C1 learned label, Tier-0 recognizer-only path, or both.~~
+  → **RESOLVED**: both — `CREDENTIAL_SECRET`은 C1 ext 라벨 + Tier-0 패턴(prefix형 토큰) 병행.
+- ~~Inclusion quota for `HEALTH`, `HEALTH_INSURANCE_NUM`, `MEDICAL_RECORD_NUM`.~~
+  ~~Inclusion quota for low-frequency sensitive labels...~~
+  → **RESOLVED**: 민감정보 카테고리 전체는 C1 span task에서 제외, 문장 수준 플래그 task(별도 백로그)로 이연. v0.1 평가셋 미출제.
+- ~~Service-specific action policy: `ALLOW`, `MASK`, `DELETE`, `GENERALIZE`, `BLOCK`.~~
+  → **RESOLVED**: 동작 어휘 v0.2 = `allow` / `substitute_p`(placeholder+복원) / `substitute_n`(자연어 대체+복원) × `norestore` 예외 플래그. `DELETE`는 기본 액션에서 폐기(출력 위생 오버라이드로만), `BLOCK`은 플래그 task와 함께 이연. 액션은 (type, qualifiers, service) 정책 테이블 조회 — qualifier(문맥 사실: sole_proprietor, analysis_target, public_reference 등)는 span 메타데이터.
+
+New open items:
+- 문장 플래그 task의 착수 시점 (법정 민감정보 탐지 공백 해소 — v1 출고 문서에 한계 명시 필요)
+- GENDER 존속 여부 (워치리스트 — 사내 로그 확보 시 빈도 검증)
+- 신규 서비스 온보딩 시 risk candidates → 라벨 매핑 검토 절차의 owner 지정
